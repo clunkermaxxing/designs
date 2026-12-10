@@ -1,0 +1,52 @@
+/* Atelier — maker's catalogue on limewash paper.
+   Contract: platform/styles/STYLE-CONTRACT.md.
+   Values derived from the Atelier theme in Nutlope/hallmark (MIT),
+   https://github.com/Nutlope/hallmark — see STYLE.md for what was changed. */
+:root {
+  /* --- palette: limewash paper, deep umber ink, one cool slate signal --- */
+  --bg:         oklch(94.5% 0.010 76);   /* limewash paper */
+  --surface:    oklch(97.6% 0.007 82);   /* cotton card stock */
+  --surface-2:  oklch(91.8% 0.013 74);   /* second paper band */
+  --ink:        oklch(19% 0.024 52);     /* deep umber */
+  --ink-soft:   oklch(31% 0.018 54);     /* body copy */
+  --muted:      oklch(47% 0.014 60);     /* wall labels */
+  --line:       oklch(81% 0.011 70);     /* hairline */
+  --accent:     oklch(41% 0.075 248);    /* cool slate — under 4% of a screen */
+  --accent-ink: oklch(50% 0.095 248);    /* focus ring / underline */
+  --on-accent:  oklch(96% 0.008 76);
+  --ok:         oklch(52% 0.060 150);
+  --warn:       oklch(62% 0.090 62);
+
+  /* --- type: Sentient light carries the voice; Hanken reads.
+         The material has no mono face — numbers and labels take the body face
+         with tabular figures, never tracked capitals. --- */
+  --font-display: "Sentient", Georgia, ui-serif, serif;
+  --font-body:    "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  /* --- shape: hairlines, cotton stock, one light from the top left --- */
+  --radius: 2px;
+  --radius-lg: 3px;
+  --border: 1px solid var(--line);
+  --shadow: 0 0 0 1px oklch(30% 0.03 55 / 0.05),
+            0.5px 1px 1px oklch(30% 0.03 55 / 0.08),
+            3px 8px 14px -6px oklch(30% 0.03 55 / 0.14),
+            14px 36px 64px -28px oklch(30% 0.03 55 / 0.3);
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale: light serif display, quiet body --- */
+  --t-display: clamp(40px, 5.6vw, 84px);
+  --t-h1:      clamp(28px, 3.4vw, 44px);
+  --t-h2:      26px;
+  --t-h3:      18px;
+  --t-body:    17px;
+  --t-small:   14px;
+  --t-mono:    13px;
+
+  /* --- fibre: feTurbulence generated as data URI, multiplied over the page at
+         low opacity, plus the same fibre over card stock --- */
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.5'/%3E%3C/svg%3E");
+}

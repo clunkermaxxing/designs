@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""style-check — validate style packages against the library contract.
+
+    style-check                # every package
+    style-check terminal swiss # just these
+    style-check --json         # machine-readable report
+
+Contract: platform/styles/STYLE-CONTRACT.md
+Exit 1 if any package has an error.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+STYLES = Path(__file__).resolve().parent.parent  # the designs repo root
+
+REQUIRED_TOKENS = [
+    "--bg", "--surface", "--ink", "--ink-soft", "--muted", "--line",
+    "--accent", "--accent-ink", "--on-accent", "--ok", "--warn",
+    "--font-display", "--font-body", "--font-mono",
+    "--radius", "--border", "--shadow",
+    "--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7", "--s8",
+    "--t-display", "--t-h1", "--t-h2", "--t-h3", "--t-body", "--t-small",
+    "--t-mono",
+]
+BRIEF_SECTIONS = {
+    "use when": r"use when|when to use",
+    "palette": r"palette|colou?r",
+    "type": r"\btype\b|typography|font",
+    "shape": r"shape|radius|border",
+    "signature move": r"signature",
+    "don't": r"don'?t|hard rule|avoid",
+}
+LONG_FORM = {"observer"}  # the house default keeps a longer, older brief on purpose
+HEX = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])")
+RGB = re.compile(r"\b(?:rgba?|hsla?)\(")
+
+
+RESERVED_DIRS = {"bin", "assets", "node_modules", "docs"}
+
+
+def packages() -> list[Path]:
+    if not STYLES.is_dir():
+        return []
+    return sorted(
+        p for p in STYLES.iterdir()
+        if p.is_dir() and not p.name.startswith(("_", ".")) and p.name not in RESERVED_DIRS
+    )
+
+
+def check(name: str) -> dict:
+    d = STYLES / name
+    errors, warnings = [], []
+    tokens = d / "tokens.css"
+    brief = d / "STYLE.md"
+
+    if not tokens.is_file():
+        errors.append("missing tokens.css")
+        defined = set()
+    else:
+        text = tokens.read_text(encoding="utf-8", errors="replace")
+        defined = set(re.findall(r"(--[\w-]+)\s*:", text))
+        missing = [t for t in REQUIRED_TOKENS if t not in defined]
+        if missing:
+            errors.append("tokens.css missing: " + " ".join(missing))
+        if "#TODO" in text:
+            errors.append("tokens.css still has #TODO placeholders")
+        for tok in ("--bg", "--ink", "--accent"):
+            if re.search(tok + r"\s*:\s*#fff{0,0}$", text, re.M):
+                warnings.append(f"{tok} looks like a leftover default")
+
+    if not brief.is_file():
+        errors.append("missing STYLE.md")
+    else:
+        brief_text = brief.read_text(encoding="utf-8", errors="replace")
+        low = brief_text.lower()
+        missing = [s for s, rx in BRIEF_SECTIONS.items() if not re.search(rx, low)]
+        if missing and name not in LONG_FORM:
+            warnings.append("STYLE.md has no section for: " + ", ".join(missing))
+        lines = len(low.splitlines())
+        if lines > 40 and name not in LONG_FORM:
+            warnings.append(f"STYLE.md is {lines} lines — keep the brief under 30")
+
+    for page in ("preview.html", "starter.html"):
+        f = d / page
+        if not f.is_file():
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        if "tokens.css" not in text:
+            errors.append(f"{page} does not link tokens.css")
+        body = text.split("<style", 1)[0]  # allow nothing clever: scan the whole file
+        hexes = HEX.findall(text)
+        if hexes:
+            errors.append(f"{page} hardcodes colour(s): " + ", ".join(sorted(set(hexes))[:5]))
+        if RGB.search(text):
+            errors.append(f"{page} hardcodes rgba()/hsla() colour")
+
+    return {"name": name, "errors": errors, "warnings": warnings, "tokens": sorted(defined)}
+
+
+def main(argv: list[str]) -> int:
+    as_json = "--json" in argv
+    names = [a for a in argv if not a.startswith("-")]
+
+    reg_path = STYLES / "registry.json"
+    reg = {}
+    if reg_path.is_file():
+        try:
+            reg = json.loads(reg_path.read_text())
+        except json.JSONDecodeError as e:
+            print(f"registry.json is not valid JSON: {e}", file=sys.stderr)
+            return 1
+    else:
+        print("registry.json missing", file=sys.stderr)
+        return 1
+
+    dirs = packages()
+    registered = reg.get("styles", [])
+    active = reg.get("active")
+
+    problems = []
+    for name in registered:
+        if name != "observer" and not (STYLES / name).is_dir():
+            problems.append((name, [f"registered but platform/styles/{name}/ is missing"], []))
+    for d in dirs:
+        if d.name not in registered:
+            problems.append((d.name, [], ["not listed in registry.json 'styles'"]))
+
+    targets = names or [d.name for d in dirs]
+    results = []
+    for name in targets:
+        if not (STYLES / name).is_dir():
+            results.append({"name": name, "errors": ["no such package"], "warnings": [], "tokens": []})
+            continue
+        results.append(check(name))
+
+    if active not in registered:
+        problems.append((active or "(none)", ["registry 'active' is not a listed style"], []))
+
+    if as_json:
+        print(json.dumps({"active": active, "results": results, "registry": problems}, indent=2))
+        return 1 if any(r["errors"] for r in results) or problems else 0
+
+    bad = 0
+    for r in results:
+        mark = "FAIL" if r["errors"] else ("warn" if r["warnings"] else "ok")
+        print(f"{mark:>4}  {r['name']:<12} {len(r['tokens'])} tokens")
+        for e in r["errors"]:
+            print(f"        error: {e}")
+        for w in r["warnings"]:
+            print(f"        warn:  {w}")
+        bad += bool(r["errors"])
+    for name, errs, warns in problems:
+        for e in errs:
+            print(f"  fail  registry: {name}: {e}")
+        for w in warns:
+            print(f"  warn  registry: {name}: {w}")
+        bad += bool(errs)
+
+    print(f"\nactive: {active}   packages: {len(dirs)}   contract: STYLE-CONTRACT.md")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

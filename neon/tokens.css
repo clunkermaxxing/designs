@@ -1,0 +1,50 @@
+/* Neon — two-tone cyber style tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md.
+   Declared exception: this style is deliberately two-tone (cyan + magenta). */
+:root {
+  /* --- palette: black, cyan, magenta --- */
+  --bg:           #05070d;
+  --surface:      #0a0f18;
+  --surface-2:    #0d1420;
+  --ink:          #e6f7ff;
+  --ink-soft:     #a9c7d8;
+  --muted:        #6e8ba0;
+  --line:         #16283a;
+  --accent:       #22e8ff;   /* cyan — primary */
+  --accent-ink:   #0e8f9e;
+  --on-accent:    #03151a;
+  --accent-2:     #ff2fa8;   /* magenta — secondary, declared two-tone exception */
+  --accent-2-ink: #b01571;
+  --ok:           #3dffa8;
+  --warn:         #ffd166;
+
+  /* --- type: condensed techno display, neutral body, terminal mono --- */
+  --font-display: "Chakra Petch", "Rajdhani", ui-sans-serif, sans-serif;
+  --font-body:    "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: tight radii, glow as depth --- */
+  --radius: 4px;
+  --border: 1px solid var(--line);
+  --shadow: 0 0 0 1px rgba(34, 232, 255, 0.22), 0 0 32px rgba(34, 232, 255, 0.16);
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale: big, uppercase, tight --- */
+  --t-display: clamp(40px, 7vw, 96px);
+  --t-h1:      clamp(28px, 3.8vw, 48px);
+  --t-h2:      24px;
+  --t-h3:      18px;
+  --t-body:    16px;
+  --t-small:   13px;
+  --t-mono:    12px;
+
+  /* --- texture: horizontal scanlines --- */
+  --texture: repeating-linear-gradient(
+    0deg,
+    rgba(230, 247, 255, 0.035) 0 1px,
+    transparent 1px 3px
+  );
+}

@@ -1,0 +1,118 @@
+{
+  "active": "observer",
+  "contract": "STYLE-CONTRACT.md",
+  "note": "The design library: one STYLE.md brief plus one tokens.css per style, browsable with `bin/style-gallery`, validated with `bin/style-check`. 'active' is the default for the clankathon pipeline (stage 05 picks per project). Attribution and licences per style live in its STYLE.md and in LICENSES.md.",
+  "styles": [
+    "observer",
+    "terminal",
+    "swiss",
+    "brutalist",
+    "blueprint",
+    "quiet",
+    "neon",
+    "glass",
+    "atelier"
+  ],
+  "packages": {
+    "observer": {
+      "summary": "Warm paper instrument: Fraunces display, hairline rules, one vermilion accent, viewfinder brackets.",
+      "mode": "light",
+      "best_for": [
+        "analytical tools",
+        "data dashboards",
+        "reports",
+        "decks"
+      ],
+      "avatar": "vermilion on paper"
+    },
+    "terminal": {
+      "summary": "Operator console: near-black with a green cast, mono-forward, phosphor accent, boot-log evidence panel.",
+      "mode": "dark",
+      "best_for": [
+        "devtools",
+        "CLI and agents",
+        "infra",
+        "security"
+      ],
+      "avatar": "phosphor green on black"
+    },
+    "swiss": {
+      "summary": "International typographic: extreme type scale, flush-left grid, one red, rules instead of boxes.",
+      "mode": "light",
+      "best_for": [
+        "fintech",
+        "B2B tools",
+        "policy",
+        "anything that must read serious"
+      ],
+      "avatar": "red and black on bone"
+    },
+    "brutalist": {
+      "summary": "Loud slab type, 3px black borders, hard offset shadows, highlighter yellow. Confident and physical.",
+      "mode": "light",
+      "best_for": [
+        "consumer apps",
+        "events",
+        "playful tools",
+        "posters"
+      ],
+      "avatar": "yellow slab on cream"
+    },
+    "blueprint": {
+      "summary": "Drafting table: deep blueprint blue, cyan annotations, measurement ticks, monospace labels.",
+      "mode": "dark",
+      "best_for": [
+        "systems",
+        "simulation",
+        "hardware",
+        "spatial data"
+      ],
+      "avatar": "cyan on blueprint"
+    },
+    "quiet": {
+      "summary": "Calm product minimalism: near-white, one electric blue, 10px radii, generous space, no decoration.",
+      "mode": "light",
+      "best_for": [
+        "SaaS",
+        "workflow tools",
+        "anything judged on clarity"
+      ],
+      "avatar": "electric blue on white"
+    },
+    "neon": {
+      "summary": "Two-tone cyber: black, cyan and magenta glows, condensed caps, scanline texture.",
+      "mode": "dark",
+      "best_for": [
+        "games",
+        "creative tools",
+        "real-time",
+        "music"
+      ],
+      "avatar": "cyan and magenta on black"
+    },
+    "glass": {
+      "summary": "Frosted panels on deep tint, Sora display, mint accent, soft blur and large radii.",
+      "mode": "dark",
+      "best_for": [
+        "media",
+        "AI products",
+        "immersive demos"
+      ],
+      "avatar": "mint on frosted slate"
+    },
+    "atelier": {
+      "summary": "Maker's catalogue: limewash paper, Sentient light display, cotton card stock with fibre, one cool slate signal, wall labels.",
+      "mode": "light",
+      "best_for": [
+        "fashion",
+        "fragrance",
+        "ceramics and furniture",
+        "gallery and exhibition",
+        "boutique hotel",
+        "craft and small-batch goods"
+      ],
+      "avatar": "slate on limewash",
+      "source": "Nutlope/hallmark (MIT) — theme 'atelier'"
+    }
+  }
+}

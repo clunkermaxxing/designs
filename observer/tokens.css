@@ -1,0 +1,40 @@
+/* Observer — default house style tokens.
+   Rule: every color, font, radius, border and shadow in a deliverable MUST come
+   from these variables. No hardcoded values anywhere else. */
+:root {
+  /* --- palette: warm paper + ONE saturated accent. No gradients. --- */
+  --bg:         #f4f1ea;   /* warm paper */
+  --surface:    #fffefb;
+  --ink:        #17160f;   /* near-black, warm */
+  --ink-soft:   #3a372e;
+  --muted:      #6e685a;
+  --line:       #e2dccd;   /* hairline borders */
+  --accent:     #d9481f;   /* vermilion — the single accent */
+  --accent-ink: #8f2f12;   /* hover / press */
+  --on-accent:  #fffefb;   /* text placed on an accent fill */
+  --ok:         #2f7d5b;
+  --warn:       #b8860b;
+
+  /* --- type: characterful display + quiet body + mono annotations --- */
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-body:    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: technical. hairline borders, tiny radius, no soft shadows --- */
+  --radius: 2px;
+  --border: 1px solid var(--line);
+  --shadow: none;
+
+  /* --- spacing scale: only these values --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale --- */
+  --t-display: clamp(40px, 7vw, 88px);
+  --t-h1:      clamp(30px, 4.5vw, 52px);
+  --t-h2:      28px;
+  --t-h3:      20px;
+  --t-body:    17px;
+  --t-small:   14px;
+  --t-mono:    13px;
+}

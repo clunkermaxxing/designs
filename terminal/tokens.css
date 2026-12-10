@@ -1,0 +1,51 @@
+/* Terminal — operator console style tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md.
+   Every colour, font, radius, border, shadow and size in a deliverable MUST come
+   from these variables. */
+:root {
+  /* --- palette: near-black with a green cast, one phosphor accent --- */
+  --bg:         #070b09;
+  --surface:    #0c1210;
+  --surface-2:  #111a16;
+  --ink:        #d9efe2;
+  --ink-soft:   #b6d0c1;
+  --muted:      #6f8c7d;
+  --line:       #1c2a23;
+  --accent:     #35e08a;   /* phosphor green — the single accent */
+  --accent-ink: #1d9a5c;   /* pressed */
+  --on-accent:  #04170d;   /* text on accent fill */
+  --ok:         #35e08a;
+  --warn:       #ffcc4d;
+
+  /* --- type: mono does the talking, sans carries the prose --- */
+  --font-display: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-body:    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: no radii, hairlines, no soft shadow --- */
+  --radius: 0px;
+  --border: 1px solid var(--line);
+  --shadow: none;
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale: compact, terminal-native --- */
+  --t-display: clamp(34px, 4.8vw, 62px);
+  --t-h1:      clamp(26px, 3.2vw, 40px);
+  --t-h2:      22px;
+  --t-h3:      17px;
+  --t-body:    16px;
+  --t-small:   13px;
+  --t-mono:    12px;
+
+  /* --- texture: faint scanline rule grid, allowed per contract §token rules --- */
+  --texture: repeating-linear-gradient(
+    0deg,
+    rgba(53, 224, 138, 0.045) 0px,
+    rgba(53, 224, 138, 0.045) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}

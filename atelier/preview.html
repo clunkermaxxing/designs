@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison Orla — eau de parfum, made in small batches · atelier style</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink-soft);
+    font-family: var(--font-body); font-size: var(--t-body); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image: var(--texture); background-size: 220px;
+    opacity: 0.16; mix-blend-mode: multiply; z-index: 1;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 0 var(--s5); }
+
+  .label {
+    font-size: var(--t-small); color: var(--muted); font-weight: 400;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header { border-bottom: var(--border); }
+  .nav { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s5); padding: var(--s5) 0; }
+  .house { font-family: var(--font-display); font-weight: 300; font-size: var(--t-h2); color: var(--ink); letter-spacing: -0.018em; }
+  .nav nav { display: flex; gap: var(--s5); }
+  .nav nav a { font-size: var(--t-small); color: var(--muted); }
+  .nav nav a:hover { color: var(--ink); }
+
+  /* hero: statement + one matted print */
+  .hero { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: var(--s7); align-items: end; padding: var(--s7) 0 var(--s6); }
+  h1 {
+    font-family: var(--font-display); font-weight: 300; color: var(--ink);
+    font-size: var(--t-display); line-height: 1.04; letter-spacing: -0.018em;
+    margin: 0 0 var(--s5);
+  }
+  .edition {
+    display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s5);
+    font-size: var(--t-small); color: var(--muted);
+  }
+  .edition .rule { flex: 0 0 56px; height: 1px; background: var(--line); }
+  .wall { max-width: 52ch; margin: 0 0 var(--s5); color: var(--ink-soft); }
+  .dc {
+    float: left; font-family: var(--font-display); font-weight: 400;
+    font-size: 3.1em; line-height: 0.82; padding: 0.04em 0.1em 0 0; color: var(--accent);
+  }
+  .actions { display: flex; align-items: center; gap: var(--s5); }
+  .btn {
+    display: inline-flex; align-items: center; min-height: 52px;
+    border: 1px solid var(--ink); border-radius: var(--radius-lg);
+    padding: 0 var(--s5); color: var(--ink); background: transparent;
+    font-family: var(--font-body); font-size: var(--t-small);
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+  .btn:hover { background: var(--ink); color: var(--bg); }
+  .link { font-size: var(--t-small); border-bottom: 1px solid var(--accent); color: var(--ink); padding-bottom: 1px; }
+
+  .print { border: 0; }
+  .print .mat { padding: var(--s4); background: var(--surface); box-shadow: var(--shadow); position: relative; }
+  .print .mat::before { content: ""; position: absolute; inset: 14px; border: 1px solid var(--line); }
+  .print .plate {
+    aspect-ratio: 4 / 5; position: relative; overflow: hidden;
+    background: var(--surface-2);
+    background-image: var(--texture); background-size: 220px;
+    display: grid; place-items: center; padding: var(--s5);
+  }
+  .print .plate svg { width: 62%; height: auto; display: block; }
+  .print .plate .slug {
+    position: absolute; left: var(--s4); bottom: var(--s3);
+    font-size: var(--t-small); color: var(--muted);
+  }
+  .print .caption { display: flex; justify-content: space-between; gap: var(--s4); margin-top: var(--s3); font-size: var(--t-small); }
+  .print .caption b { font-weight: 400; color: var(--ink); }
+  .print .caption span { color: var(--muted); }
+
+  /* ruled table: the doors */
+  .section { padding: var(--s7) 0; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s5); border-top: 1px solid var(--ink); padding-top: var(--s3); margin-bottom: var(--s5); }
+  h2 { font-family: var(--font-display); font-weight: 300; font-size: var(--t-h1); letter-spacing: -0.018em; color: var(--ink); margin: 0; }
+  .ruled > div { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  .ruled > div:first-child { border-top: 0; }
+  .ruled b { font-family: var(--font-display); font-weight: 400; color: var(--ink); font-size: var(--t-h3); }
+  .ruled span { color: var(--muted); font-size: var(--t-small); }
+
+  /* card stock: the order */
+  .stock-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: start; }
+  .stock {
+    position: relative; background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow), inset 1px 1px 0 oklch(99.6% 0.004 85 / 0.9);
+    padding: var(--s5);
+  }
+  .stock::before { content: ""; position: absolute; inset: 14px; border: 1px solid var(--line); pointer-events: none; }
+  .stock > * { position: relative; }
+  .stock h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--t-h3); color: var(--ink); margin: 0 0 var(--s4); }
+  .field { margin-bottom: var(--s4); }
+  .field label { display: block; font-size: var(--t-small); color: var(--muted); margin-bottom: var(--s1); }
+  .field .write { border-bottom: 1px solid var(--line); height: 28px; }
+  .chips { display: flex; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s4); }
+  .chip { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 2px var(--s2); font-size: var(--t-small); color: var(--ink-soft); }
+  .chip.on { border-color: var(--ink); box-shadow: inset 0 1px 2px oklch(30% 0.03 55 / 0.12); }
+
+  .notes { padding-top: var(--s4); }
+  .notes p { margin: 0 0 var(--s4); color: var(--ink-soft); }
+  .notes .label { display: block; margin-bottom: var(--s2); }
+
+  footer { border-top: var(--border); margin-top: var(--s6); }
+  .foot { display: flex; justify-content: space-between; gap: var(--s5); flex-wrap: wrap; padding: var(--s5) 0; font-size: var(--t-small); color: var(--muted); }
+  @media (max-width: 880px) {
+    .hero, .stock-row { grid-template-columns: 1fr; }
+    .ruled > div { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="nav">
+      <span class="house">Maison Orla</span>
+      <nav>
+        <a href="#">The house</a>
+        <a href="#">Collection</a>
+        <a href="#">Visit</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>A perfume house of nine materials, pressed and poured by two pairs of hands.</h1>
+      <div class="edition">
+        <span class="num">Ed. of 12</span>
+        <i class="rule"></i>
+        <span>Second pressing</span>
+      </div>
+      <p class="wall"><span class="dc">O</span>rla No. 07 opens on cold iris and settles into cedar tar.
+        Distilled in Grasse in February, aged nineteen weeks in stoneware,
+        decanted into 50 ml bottles, numbered by hand.</p>
+      <div class="actions">
+        <a class="btn" href="#">Reserve a bottle</a>
+        <a class="link" href="#">The materials</a>
+      </div>
+    </div>
+
+    <figure class="print" style="margin:0">
+      <div class="mat">
+        <div class="plate">
+          <svg viewBox="0 0 200 260" role="img" aria-label="Line drawing of a square-shouldered 50 ml perfume bottle">
+            <g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="50" y="78" width="100" height="150" rx="4"/>
+              <path d="M82 78V60h36v18"/>
+              <rect x="76" y="40" width="48" height="20" rx="2"/>
+              <path d="M50 122h100"/>
+              <path d="M50 186h100"/>
+            </g>
+            <g fill="var(--muted)">
+              <rect x="50" y="122" width="100" height="64" fill="var(--surface)" stroke="none"/>
+            </g>
+            <g fill="var(--ink)" font-family="var(--font-display)" text-anchor="middle">
+              <text x="100" y="150" font-size="13" letter-spacing="0.08em">ORLA</text>
+              <text x="100" y="170" font-size="9" fill="var(--muted)">No. 07 · 50 ML</text>
+            </g>
+          </svg>
+          <span class="slug">No. 07 — eau de parfum</span>
+        </div>
+      </div>
+      <div class="caption">
+        <b>Orla No. 07</b>
+        <span class="num">50 ml · 18% concentration</span>
+      </div>
+    </figure>
+  </section>
+
+  <section class="section">
+    <div class="head">
+      <h2>The doors are open</h2>
+      <span class="label">Grasse · by appointment</span>
+    </div>
+    <div class="ruled">
+      <div><b>Thursday</b><span>10:00 — 17:00</span><span>Studio, 4 rue des Tanneurs</span></div>
+      <div><b>Friday</b><span>10:00 — 19:00</span><span>Counter, Marché aux Fleurs</span></div>
+      <div><b>Saturday</b><span>10:00 — 14:00</span><span>Studio, by appointment</span></div>
+      <div><b>Sunday — Wednesday</b><span>Closed</span><span>Distilling</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="stock-row">
+      <div>
+        <h2>Reserve from the second pressing</h2>
+        <div class="notes">
+          <span class="label">How it works</span>
+          <p>Twelve bottles leave the studio each pressing. Reserve one and we
+            hold it for seven days; the balance is paid on collection.</p>
+          <span class="label">Collection</span>
+          <p>Studio pickup, or shipped by courier within France and to the
+            Benelux. Bottles are numbered in the order the reservations arrive.</p>
+        </div>
+      </div>
+
+      <div class="stock">
+        <h3>Reservation card</h3>
+        <div class="field">
+          <label for="name">Name</label>
+          <div class="write"></div>
+        </div>
+        <div class="field">
+          <label for="email">Where we write back</label>
+          <div class="write"></div>
+        </div>
+        <div class="chips">
+          <span class="chip on">50 ml</span>
+          <span class="chip">2 × 50 ml</span>
+          <span class="chip">Sample set</span>
+        </div>
+        <a class="btn" href="#">Reserve · one bottle held</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <span>Maison Orla · Grasse, France</span>
+      <span class="num">Orla No. 07 — second pressing, twelve bottles</span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

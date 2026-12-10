@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- starter.html — copy into a project, replace the copy, keep the structure.
+     Structure: nav · hero (claim + evidence) · one content section · footer.
+     Rules: only var() values; no gradients; no emoji bullets; real copy only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><Product> — <one-line claim></title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><!-- swap for the style's pairing -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); font-size: var(--t-body); line-height: 1.55;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--s5); }
+  .label {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+  }
+
+  /* nav */
+  header { border-bottom: var(--border); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .mark { font-family: var(--font-display); font-weight: 700; font-size: var(--t-h3); }
+  .nav a { color: var(--ink-soft); text-decoration: none; margin-left: var(--s5); font-size: var(--t-small); }
+
+  /* hero: claim + evidence in the first viewport */
+  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--s6); padding: var(--s7) 0 var(--s6); align-items: start; }
+  h1 { font-family: var(--font-display); font-size: var(--t-display); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 var(--s5); }
+  .lede { font-size: var(--t-h3); color: var(--ink-soft); max-width: 44ch; margin: 0 0 var(--s6); }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--on-accent);
+    font-weight: 600; font-size: var(--t-small); text-decoration: none;
+    padding: var(--s3) var(--s5); border-radius: var(--radius); border: var(--border);
+  }
+  .btn:hover { background: var(--accent-ink); }
+
+  /* evidence: a number, a panel, a screenshot — something real */
+  .evidence { border: var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); padding: var(--s5); }
+  .evidence .num { font-family: var(--font-display); font-size: var(--t-h1); line-height: 1; margin-bottom: var(--s2); }
+
+  /* content section */
+  .section { padding: var(--s7) 0; border-top: var(--border); }
+  h2 { font-family: var(--font-display); font-size: var(--t-h2); margin: 0 0 var(--s5); }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); }
+  .cols h3 { font-size: var(--t-h3); margin: 0 0 var(--s2); }
+  .cols p { margin: 0; color: var(--ink-soft); font-size: var(--t-small); }
+
+  footer { border-top: var(--border); padding: var(--s5) 0; }
+
+  @media (max-width: 860px) { .hero, .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <span class="mark"><Product></span>
+    <nav><a href="#">Product</a><a href="#">Docs</a><a href="#">Pricing</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="label">Proves what · for whom</span>
+      <h1>State the outcome, not the category.</h1>
+      <p class="lede">One sentence on the mechanism — how it works, in the
+        customer's words. Then one CTA and a small proof note.</p>
+      <a class="btn" href="#">Primary action</a>
+    </div>
+    <div class="evidence">
+      <!-- The evidence: a real number, a screenshot built from these tokens,
+           a log panel, a before/after. Not an illustration. -->
+      <div class="num">00%</div>
+      <span class="label">measured thing, with the window it was measured over</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Three concrete claims.</h2>
+    <div class="cols">
+      <div><h3>Claim one</h3><p>How it works, with the detail that makes it credible.</p></div>
+      <div><h3>Claim two</h3><p>How it works, with the detail that makes it credible.</p></div>
+      <div><h3>Claim three</h3><p>How it works, with the detail that makes it credible.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap label"><Product> · <contact or status line></div>
+</footer>
+
+</body>
+</html>

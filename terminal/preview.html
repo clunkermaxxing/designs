@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trace — incident triage for on-call engineers · terminal style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    background-image: var(--texture);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--t-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--s5); }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--t-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .rule { height: 1px; background: var(--line); border: 0; margin: 0; }
+
+  /* ---- top bar ---- */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    border-bottom: var(--border);
+  }
+  .bar .wrap {
+    display: flex; align-items: center; gap: var(--s5);
+    height: 56px;
+  }
+  .brand {
+    font-family: var(--font-mono); font-weight: 700; font-size: var(--t-h3);
+    letter-spacing: 0.02em; color: var(--ink);
+  }
+  .brand span { color: var(--accent); }
+  .bar nav { display: flex; gap: var(--s5); margin-left: auto; }
+  .bar nav a {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+    padding-bottom: 2px; border-bottom: 1px solid transparent;
+  }
+  .bar nav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+  .status {
+    display: flex; align-items: center; gap: var(--s2);
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent);
+  }
+  .dot { width: 7px; height: 7px; background: var(--accent); display: inline-block; }
+
+  /* ---- hero ---- */
+  .hero { padding: var(--s7) 0 var(--s6); }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--s6);
+    align-items: start;
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: var(--s2);
+    border: var(--border); padding: var(--s1) var(--s3);
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+    margin-bottom: var(--s5);
+  }
+  .kicker b { color: var(--accent); font-weight: 500; }
+  h1 {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: var(--t-display); line-height: 1.02;
+    letter-spacing: -0.03em; margin: 0 0 var(--s5);
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede {
+    font-size: var(--t-h3); color: var(--ink-soft); max-width: 46ch;
+    margin: 0 0 var(--s6);
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: var(--s2);
+    background: var(--accent); color: var(--on-accent);
+    font-family: var(--font-mono); font-size: var(--t-small); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: var(--s3) var(--s5); border: 1px solid var(--accent);
+  }
+  .btn:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+  .btn-ghost {
+    background: transparent; color: var(--ink);
+    border: var(--border); font-family: var(--font-mono);
+    font-size: var(--t-small); text-transform: uppercase; letter-spacing: 0.08em;
+    padding: var(--s3) var(--s5); display: inline-flex; align-items: center;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .cta-note {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    color: var(--muted); letter-spacing: 0.04em;
+  }
+
+  /* ---- log panel: the evidence ---- */
+  .panel { border: var(--border); background: var(--surface); }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--s3) var(--s4); border-bottom: var(--border);
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+  }
+  .panel-head .live { color: var(--accent); display: flex; align-items: center; gap: var(--s2); }
+  .log {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    line-height: 2; padding: var(--s4); margin: 0;
+    overflow-x: auto; white-space: pre; color: var(--ink-soft);
+  }
+  .log .t { color: var(--muted); }
+  .log .ok { color: var(--accent); }
+  .log .warn { color: var(--warn); }
+  .log .dim { color: var(--muted); }
+  .panel-foot {
+    display: flex; justify-content: space-between; gap: var(--s4);
+    border-top: var(--border); padding: var(--s3) var(--s4);
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    color: var(--muted); letter-spacing: 0.06em;
+  }
+  .panel-foot b { color: var(--ink); font-weight: 500; }
+
+  /* ---- proof band ---- */
+  .proof {
+    border-top: var(--border); border-bottom: var(--border);
+    background: var(--surface);
+  }
+  .proof-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  .proof-cell {
+    padding: var(--s5) var(--s5); border-right: var(--border);
+  }
+  .proof-cell:last-child { border-right: 0; }
+  .proof-num {
+    font-family: var(--font-display); font-size: var(--t-h1);
+    font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin-bottom: var(--s2);
+  }
+  .proof-num span { color: var(--accent); }
+
+  /* ---- steps ---- */
+  .section { padding: var(--s7) 0; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: var(--s5); border-bottom: var(--border); padding-bottom: var(--s3);
+    margin-bottom: var(--s6);
+  }
+  h2 {
+    font-family: var(--font-display); font-size: var(--t-h2);
+    font-weight: 700; letter-spacing: -0.02em; margin: 0;
+  }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); }
+  .step { border: var(--border); background: var(--surface); padding: var(--s5); }
+  .step-idx {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    color: var(--accent); letter-spacing: 0.12em; margin-bottom: var(--s4);
+    display: block;
+  }
+  .step h3 {
+    font-size: var(--t-h3); font-weight: 600; margin: 0 0 var(--s3);
+    letter-spacing: -0.01em;
+  }
+  .step p { margin: 0; color: var(--ink-soft); font-size: var(--t-small); }
+  .step code {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    background: var(--surface-2); border: var(--border);
+    padding: 1px var(--s1); color: var(--accent);
+  }
+
+  /* ---- closing ---- */
+  .close {
+    border: var(--border); background: var(--surface);
+    padding: var(--s6); display: flex; align-items: center;
+    justify-content: space-between; gap: var(--s6); flex-wrap: wrap;
+  }
+  .close h2 { font-size: var(--t-h1); font-family: var(--font-display); }
+  .close p { margin: var(--s2) 0 0; color: var(--muted); font-size: var(--t-small); }
+
+  footer { border-top: var(--border); padding: var(--s5) 0; }
+  .foot {
+    display: flex; justify-content: space-between; gap: var(--s5);
+    flex-wrap: wrap; align-items: center;
+  }
+  @media (max-width: 900px) {
+    .hero-grid, .steps { grid-template-columns: 1fr; }
+    .proof-grid { grid-template-columns: repeat(2, 1fr); }
+    .proof-cell { border-bottom: var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <span class="brand">tr<span>a</span>ce</span>
+    <nav>
+      <a href="#">Product</a>
+      <a href="#">Docs</a>
+      <a href="#">Pricing</a>
+    </nav>
+    <span class="status"><i class="dot"></i> deploy: healthy</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">Incident triage · <b>v2.4</b></span>
+        <h1>Find the commit that broke <em>prod</em> in 40 seconds.</h1>
+        <p class="lede">
+          trace reads your logs, deploys and diffs together, then names the change
+          that caused the spike — with the exact line, the author, and the rollback
+          command. No query language, no dashboard archaeology.
+        </p>
+        <div class="cta-row">
+          <a class="btn" href="#">Install the CLI</a>
+          <a class="btn-ghost" href="#">Read a sample run</a>
+          <span class="cta-note">npm i -g trace · 4.2 MB</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>trace run · api-7f9c</span>
+          <span class="live"><i class="dot"></i> live</span>
+        </div>
+<pre class="log"><span class="t">[12:04:11]</span> <span class="dim">reading</span> 3 sources
+<span class="t">[12:04:11]</span> <span class="dim">logs</span>    2.1M lines · error rate 4.8%
+<span class="t">[12:04:12]</span> <span class="dim">deploys</span> 6 in window
+<span class="t">[12:04:13]</span> <span class="dim">hill</span>    climb from 0.3% <span class="ok">→ step at 11:58</span>
+<span class="t">[12:04:14]</span> <span class="dim">match</span>   deploy <span class="ok">a91f2e</span> (11:57:40)
+<span class="t">[12:04:14]</span> <span class="warn">cause</span>   web/api/retry.py:88
+<span class="t">[12:04:15]</span> <span class="ok">fix</span>     trace rollback a91f2e</pre>
+        <div class="panel-foot">
+          <span>confidence <b>0.94</b></span>
+          <span>6 deploys · 2.1M lines</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="proof">
+  <div class="wrap">
+    <div class="proof-grid">
+      <div class="proof-cell">
+        <div class="proof-num"><span>38s</span></div>
+        <div class="mono">median time to cause</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-num">1,204</div>
+        <div class="mono">teams on call</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-num">96<span>%</span></div>
+        <div class="mono">top-1 accuracy</div>
+      </div>
+      <div class="proof-cell">
+        <div class="proof-num">0</div>
+        <div class="mono">schema migrations</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="section">
+    <div class="section-head">
+      <h2>Three commands, in order.</h2>
+      <span class="mono">no config file</span>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <span class="step-idx">01 / connect</span>
+        <h3>Point it at your stack</h3>
+        <p><code>trace init</code> finds the log sink, the deploy provider and the
+           repo. One read-only token each. Nothing is proxied through us.</p>
+      </article>
+      <article class="step">
+        <span class="step-idx">02 / capture</span>
+        <h3>Break something</h3>
+        <p>Run the incident. trace pins the window, then ranks every deploy and
+           config change in it against the error fingerprint.</p>
+      </article>
+      <article class="step">
+        <span class="step-idx">03 / confirm</span>
+        <h3>Read the one-line verdict</h3>
+        <p>Line, author, blast radius, rollback command. Paste it into the
+           incident channel and close the page.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="close">
+      <div>
+        <h2>Bring the last outage you had.</h2>
+        <p>Replay it in the sandbox — no signup, no credit card, real logs.</p>
+      </div>
+      <a class="btn" href="#">Replay an outage</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">trace · incident triage for people on call</span>
+    <span class="mono">status: all systems nominal</span>
+  </div>
+</footer>
+
+</body>
+</html>

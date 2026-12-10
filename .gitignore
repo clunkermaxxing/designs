@@ -1,0 +1,8 @@
+# OS / editor noise
+.DS_Store
+*.swp
+__pycache__/
+*.pyc
+
+# screenshots taken while reviewing a style
+*.shot.png

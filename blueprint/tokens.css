@@ -1,0 +1,46 @@
+/* Blueprint — drafting table style tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md. */
+:root {
+  /* --- palette: deep blueprint blue, cyan annotation, paper-white ink --- */
+  --bg:         #0b2338;
+  --surface:    #0f2c44;
+  --surface-2:  #123350;
+  --ink:        #e8f3ff;
+  --ink-soft:   #c3dbf2;
+  --muted:      #7fa0bd;
+  --line:       #1e4566;
+  --accent:     #6fd6ff;   /* cyan annotation */
+  --accent-ink: #3a9dc4;
+  --on-accent:  #04202f;
+  --ok:         #63e0a0;
+  --warn:       #ffc76b;
+
+  /* --- type: geometric display, humanist body, drafting mono --- */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: drawn, not rounded --- */
+  --radius: 0px;
+  --border: 1px solid var(--line);
+  --shadow: none;
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale --- */
+  --t-display: clamp(36px, 5.4vw, 76px);
+  --t-h1:      clamp(28px, 3.6vw, 44px);
+  --t-h2:      24px;
+  --t-h3:      18px;
+  --t-body:    16px;
+  --t-small:   13px;
+  --t-mono:    12px;
+
+  /* --- texture: drafting grid --- */
+  --texture: repeating-linear-gradient(
+      0deg, rgba(111, 214, 255, 0.07) 0 1px, transparent 1px 40px
+    ),
+    repeating-linear-gradient(90deg, rgba(111, 214, 255, 0.07) 0 1px, transparent 1px 40px);
+}

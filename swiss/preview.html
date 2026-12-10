@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledge — claims audit at line-item speed · swiss style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800;900&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); font-size: var(--t-body);
+    line-height: 1.5; letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--s5); }
+  .label {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted);
+  }
+  .label-red { color: var(--accent); }
+
+  header { border-bottom: var(--border); }
+  .nav {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: var(--s5); padding: var(--s4) 0;
+  }
+  .mark {
+    font-family: var(--font-display); font-weight: 900;
+    font-size: var(--t-h3); letter-spacing: -0.03em;
+  }
+  .mark b { color: var(--accent); }
+  .nav ul {
+    display: flex; gap: var(--s5); list-style: none;
+    margin: 0; padding: 0;
+  }
+  .nav ul a {
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft);
+  }
+  .nav ul a:hover { color: var(--accent); }
+
+  /* ---- hero: display type owns the page ---- */
+  .hero { padding: var(--s6) 0 0; }
+  .hero-top {
+    display: grid; grid-template-columns: 1fr 300px; gap: var(--s5);
+    align-items: end; padding-bottom: var(--s5);
+  }
+  h1 {
+    font-family: var(--font-display); font-weight: 900;
+    font-size: var(--t-display); line-height: 0.9;
+    letter-spacing: -0.045em; margin: 0;
+    text-transform: uppercase;
+  }
+  h1 .line { display: block; }
+  h1 .out { -webkit-text-stroke: 2px var(--ink); color: transparent; }
+  .hero-side { border-top: var(--rule-thick, 2px solid var(--ink)); padding-top: var(--s3); }
+  .hero-side p { margin: 0 0 var(--s4); color: var(--ink-soft); font-size: var(--t-small); }
+  .hero-side .go {
+    display: inline-flex; align-items: center; gap: var(--s2);
+    background: var(--accent); color: var(--on-accent);
+    padding: var(--s3) var(--s4); font-weight: 600; font-size: var(--t-small);
+  }
+  .hero-side .go:hover { background: var(--accent-ink); }
+
+  /* ---- evidence strip ---- */
+  .strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 2px solid var(--ink); margin-top: var(--s5);
+  }
+  .strip div { padding: var(--s4) var(--s4) var(--s5) 0; border-right: var(--border); }
+  .strip div:last-child { border-right: 0; }
+  .strip strong {
+    display: block; font-family: var(--font-display); font-weight: 800;
+    font-size: var(--t-h1); letter-spacing: -0.04em; line-height: 1;
+    margin-bottom: var(--s2);
+  }
+  .strip strong i { color: var(--accent); font-style: normal; }
+
+  /* ---- statement block ---- */
+  .statement { padding: var(--s7) 0 var(--s6); border-bottom: var(--border); }
+  .statement .row {
+    display: grid; grid-template-columns: 120px 1fr; gap: var(--s5);
+  }
+  .statement p {
+    margin: 0; font-family: var(--font-display); font-weight: 500;
+    font-size: var(--t-h1); line-height: 1.14; letter-spacing: -0.03em;
+    max-width: 34ch;
+  }
+  .statement p em { font-style: normal; color: var(--accent); }
+
+  /* ---- numbered proof ---- */
+  .proof { padding: var(--s6) 0; }
+  .proof-item {
+    display: grid; grid-template-columns: 120px 1fr 1fr;
+    gap: var(--s5); padding: var(--s5) 0;
+    border-top: var(--border); align-items: start;
+  }
+  .proof-item:last-child { border-bottom: var(--border); }
+  .idx {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: var(--t-h2); letter-spacing: -0.03em; color: var(--accent);
+  }
+  .proof-item h3 {
+    margin: 0; font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.02em;
+  }
+  .proof-item p { margin: 0; color: var(--muted); font-size: var(--t-small); }
+
+  /* ---- quote ---- */
+  .quote { background: var(--surface-2); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .quote .wrap { padding: var(--s6) 0; }
+  blockquote {
+    margin: 0; font-family: var(--font-display); font-weight: 500;
+    font-size: var(--t-h2); line-height: 1.3; letter-spacing: -0.02em;
+    max-width: 46ch;
+  }
+  .quote cite {
+    display: block; margin-top: var(--s4); font-style: normal;
+    font-family: var(--font-mono); font-size: var(--t-mono);
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+  }
+
+  footer { padding: var(--s6) 0 var(--s5); }
+  .foot {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s5);
+    border-top: var(--border); padding-top: var(--s4);
+  }
+  .foot p { margin: var(--s2) 0 0; color: var(--muted); font-size: var(--t-small); max-width: 34ch; }
+  .foot ul { list-style: none; margin: 0; padding: 0; }
+  .foot li { margin-bottom: var(--s2); font-size: var(--t-small); color: var(--ink-soft); }
+  @media (max-width: 900px) {
+    .hero-top, .strip, .proof-item, .foot, .statement .row { grid-template-columns: 1fr; }
+    .strip div { border-right: 0; border-bottom: var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <span class="mark">LEDGE<b>.</b></span>
+    <ul>
+      <li><a href="#">Product</a></li>
+      <li><a href="#">Method</a></li>
+      <li><a href="#">Security</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <h1>
+        <span class="line">Audit every</span>
+        <span class="line">claim.</span>
+        <span class="line out">Line by line.</span>
+      </h1>
+      <div class="hero-side">
+        <p>Ledge reconciles insurance claims against policy language and pays
+           out in hours instead of weeks. Built for audit teams who answer to
+           regulators.</p>
+        <a class="go" href="#">Book a review →</a>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div>
+        <strong>11<u>h</u></strong>
+        <span class="label">median settlement, was 19 days</span>
+      </div>
+      <div>
+        <strong>4.1<i>M</i></strong>
+        <span class="label">line items audited monthly</span>
+      </div>
+      <div>
+        <strong>0.3<i>%</i></strong>
+        <span class="label">overpayment, was 6.8%</span>
+      </div>
+      <div>
+        <strong>ISO<i>27</i></strong>
+        <span class="label">27001 and SOC 2 Type II</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement">
+    <div class="row">
+      <span class="label label-red">The problem</span>
+      <p>Claims examiners read 200-page policies to check one invoice.
+         <em>Humans skim.</em> Every skimming error is a payment nobody can
+         defend.</p>
+    </div>
+  </section>
+
+  <section class="proof">
+    <div class="proof-item">
+      <span class="idx">01</span>
+      <h3>Policy understood once</h3>
+      <p>Our parser reads the actual contract — exclusions, sub-limits, riders —
+         and turns it into rules a reviewer can inspect and sign.</p>
+    </div>
+    <div class="proof-item">
+      <span class="idx">02</span>
+      <h3>Every line cited</h3>
+      <p>Each decision points at the clause and the invoice line it came from.
+         An auditor can replay any payment in ten seconds.</p>
+    </div>
+    <div class="proof-item">
+      <span class="idx">03</span>
+      <h3>Exception by exception</h3>
+      <p>Ambiguity routes to a person with the evidence attached, not to a
+         queue. Nothing is auto-approved on a hunch.</p>
+    </div>
+  </section>
+</main>
+
+<section class="quote">
+  <div class="wrap">
+    <blockquote>
+      “We cut overpayment by ninety-five per cent in one quarter, and the
+      regulator’s audit took four days instead of four months.”
+    </blockquote>
+    <cite>Head of Claims Operations · mutual insurer, 2.4M members</cite>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <span class="mark">LEDGE<b>.</b></span>
+      <p>Claims audit infrastructure for carriers, TPAs and self-insured
+         funds. Zurich and Boston.</p>
+    </div>
+    <div>
+      <span class="label">Product</span>
+      <ul>
+        <li>Reconciliation</li>
+        <li>Policy parser</li>
+        <li>Audit trail</li>
+      </ul>
+    </div>
+    <div>
+      <span class="label">Company</span>
+      <ul>
+        <li>Security</li>
+        <li>Careers</li>
+        <li>Contact</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

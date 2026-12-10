@@ -1,0 +1,41 @@
+/* Quiet — calm product minimalism tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md. */
+:root {
+  /* --- palette: near-white, grey ink, one electric blue --- */
+  --bg:         #fbfbfc;
+  --surface:    #ffffff;
+  --surface-2:  #f4f5f7;
+  --ink:        #0a0b0d;
+  --ink-soft:   #2b2f36;
+  --muted:      #6b7280;
+  --line:       #e5e7eb;
+  --accent:     #2f5bff;   /* electric blue — the single accent */
+  --accent-ink: #1d3ecf;
+  --on-accent:  #ffffff;
+  --ok:         #10a37f;
+  --warn:       #c98a00;
+
+  /* --- type: one neutral, mono for measurements --- */
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: soft, restrained depth --- */
+  --radius: 10px;
+  --radius-lg: 16px;
+  --border: 1px solid var(--line);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.06);
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale --- */
+  --t-display: clamp(34px, 4.8vw, 62px);
+  --t-h1:      clamp(26px, 3.4vw, 42px);
+  --t-h2:      22px;
+  --t-h3:      17px;
+  --t-body:    16px;
+  --t-small:   14px;
+  --t-mono:    12px;
+}

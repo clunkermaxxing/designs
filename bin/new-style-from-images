@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# new-style-from-images <style-name> <image1> [image2 ...]
+# Scaffold a style package from _template, attach the reference images, register
+# it. Filling tokens.css + the STYLE.md brief is the designer's job
+# (skill: style-from-images); finish with platform/bin/style-check <name>.
+set -euo pipefail
+NAME="${1:?usage: new-style-from-images <name> <images...>}"; shift
+[ "$#" -ge 1 ] || { echo "need at least one image"; exit 1; }
+STYLES="$(cd "$(dirname "$0")/.." && pwd)"
+DIR="$STYLES/$NAME"
+[ -e "$DIR" ] && { echo "$DIR already exists — edit it instead"; exit 1; }
+
+cp -r "$STYLES/_template" "$DIR"
+mkdir -p "$DIR/assets"
+cp "$@" "$DIR/assets/"
+
+python3 - "$STYLES/registry.json" "$NAME" <<'PY'
+import json, sys
+p, n = sys.argv[1], sys.argv[2]
+d = json.load(open(p))
+if n not in d.setdefault("styles", []):
+    d["styles"].append(n)
+d.setdefault("packages", {})[n] = {
+    "summary": "New style from reference images — fill this in.",
+    "mode": "light",
+    "best_for": [],
+    "avatar": "",
+}
+json.dump(d, open(p, "w"), indent=2)
+open(p, "a").write("\n")
+print("registered", n)
+PY
+
+cat <<MSG
+
+platform/styles/$NAME/ scaffolded from _template, images in assets/, registered.
+Next (designer):
+  1. Fill tokens.css — keep the token names, replace every #TODO.
+  2. Write the STYLE.md brief from the images: use when, palette, type, shape,
+     signature move, don't.
+  3. Give the registry entry a real summary/it best_for.
+  4. platform/bin/style-check $NAME
+MSG

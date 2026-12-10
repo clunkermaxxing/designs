@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""style-gallery — browse the style library in a browser.
+
+    style-gallery                 # serve on 0.0.0.0:8100
+    style-gallery --port 8110
+    style-gallery --print         # write the gallery HTML to stdout and exit
+
+Each style gets a card: summary, best-for, the palette as swatches read from its
+tokens.css, its STYLE.md brief, and — when the package has a preview.html — a
+live scaled frame. `Set as default` rewrites `active` in registry.json.
+
+Everything is served from platform/styles/, so previews can load ../<name>/tokens.css.
+"""
+import argparse
+import html
+import json
+import re
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+STYLES = Path(__file__).resolve().parent.parent  # the designs repo root
+REG = STYLES / "registry.json"
+SWATCH_KEYS = ["--bg", "--surface", "--ink", "--line", "--accent", "--on-accent"]
+
+
+def read_tokens(name: str) -> dict:
+    f = STYLES / name / "tokens.css"
+    if not f.is_file():
+        return {}
+    text = f.read_text(encoding="utf-8", errors="replace")
+    out = {}
+    for key in SWATCH_KEYS + ["--accent-2"]:
+        m = re.search(re.escape(key) + r"\s*:\s*([^;]+);", text)
+        if m:
+            out[key] = m.group(1).split("/*")[0].strip()
+    return out
+
+
+def read_brief(name: str) -> str:
+    f = STYLES / name / "STYLE.md"
+    if not f.is_file():
+        return ""
+    lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+    lines = [l for l in lines if l.strip() and not l.startswith("# ")]
+    return "\n".join(lines[:24])
+
+
+def swatches(tokens: dict) -> str:
+    chips = []
+    for key in SWATCH_KEYS + ["--accent-2"]:
+        val = tokens.get(key)
+        if val:
+            chips.append(
+                f'<span class="chip" title="{html.escape(key)}: {html.escape(val)}"'
+                f' style="background:{html.escape(val)}"></span>'
+            )
+    return "".join(chips)
+
+
+def page() -> str:
+    reg = json.loads(REG.read_text())
+    names = reg.get("styles", [])
+    pkgs = reg.get("packages", {})
+    active = reg.get("active")
+
+    cards = []
+    for name in names:
+        meta = pkgs.get(name, {})
+        tokens = read_tokens(name)
+        brief = html.escape(read_brief(name))
+        preview = (STYLES / name / "preview.html").is_file()
+        starter = (STYLES / name / "starter.html").is_file()
+        frame = (
+            f'<iframe src="{name}/preview.html" loading="lazy" title="{name} preview"></iframe>'
+            if preview else
+            '<div class="noframe">no preview.html — the brief below is the spec</div>'
+        )
+        best = ", ".join(meta.get("best_for", []))
+        badge = '<span class="badge on">active</span>' if name == active else (
+            f'<a class="badge" href="/set/{name}">set as default</a>'
+        )
+        cards.append(f"""
+      <article class="card">
+        <header>
+          <div>
+            <h2>{html.escape(name)}</h2>
+            <p class="summary">{html.escape(meta.get('summary', ''))}</p>
+          </div>
+          {badge}
+        </header>
+        <div class="chips">{swatches(tokens)}</div>
+        <div class="meta">
+          <span>{html.escape(meta.get('mode', ''))}</span>
+          <span>{html.escape(best)}</span>
+          <span>{'starter.html' if starter else ''}{' · ' if starter and preview else ''}{'preview.html' if preview else ''}</span>
+        </div>
+        <div class="frame">{frame}</div>
+        <details>
+          <summary>STYLE.md brief</summary>
+          <pre>{brief}</pre>
+        </details>
+        <div class="links">
+          <a href="/{name}/STYLE.md">STYLE.md</a>
+          <a href="/{name}/tokens.css">tokens.css</a>
+          {'<a href="/' + name + '/preview.html" target="_blank">open preview</a>' if preview else ''}
+        </div>
+      </article>""")
+
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style library — {len(names)} styles</title>
+<style>
+  :root {{
+    --paper:#f7f6f2; --ink:#14130f; --muted:#6b675c; --line:#e3e0d6;
+    --accent:#d9481f; --card:#fffefb;
+    --mono: ui-monospace, "IBM Plex Mono", "SFMono-Regular", monospace;
+  }}
+  * {{ box-sizing:border-box; }}
+  body {{ margin:0; background:var(--paper); color:var(--ink);
+    font:15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }}
+  .top {{ max-width:1280px; margin:0 auto; padding:32px 24px 8px; }}
+  h1 {{ font-size:30px; letter-spacing:-.02em; margin:0 0 6px; }}
+  .lede {{ color:var(--muted); max-width:70ch; margin:0 0 4px; }}
+  .hint {{ font-family:var(--mono); font-size:12px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.08em; }}
+  .grid {{ max-width:1280px; margin:0 auto; padding:20px 24px 64px;
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(400px, 1fr)); gap:24px; }}
+  .card {{ background:var(--card); border:1px solid var(--line); padding:18px;
+    display:flex; flex-direction:column; gap:12px; }}
+  .card header {{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }}
+  h2 {{ font-size:20px; margin:0 0 4px; letter-spacing:-.01em; font-family:var(--mono); }}
+  .summary {{ margin:0; color:#3b3830; font-size:14px; }}
+  .badge {{ font-family:var(--mono); font-size:11px; text-transform:uppercase;
+    letter-spacing:.08em; padding:4px 8px; border:1px solid var(--line);
+    color:var(--muted); text-decoration:none; white-space:nowrap; }}
+  .badge.on {{ background:var(--accent); border-color:var(--accent); color:#fffefb; }}
+  .badge:hover {{ border-color:var(--ink); color:var(--ink); }}
+  .chips {{ display:flex; gap:0; border:1px solid var(--line); }}
+  .chip {{ flex:1; height:26px; display:block; }}
+  .meta {{ display:flex; flex-wrap:wrap; gap:10px; font-family:var(--mono);
+    font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
+  .meta span:empty {{ display:none; }}
+  .frame {{ border:1px solid var(--line); height:250px; overflow:hidden; background:#ddd; }}
+  .frame iframe {{ width:1200px; height:760px; border:0; transform:scale(.55);
+    transform-origin:top left; }}
+  .noframe {{ height:100%; display:grid; place-items:center; font-family:var(--mono);
+    font-size:12px; color:var(--muted); background:repeating-linear-gradient(45deg,#f2f0ea 0 10px,#f7f6f2 10px 20px); }}
+  pre {{ margin:8px 0 0; white-space:pre-wrap; font-family:var(--mono); font-size:12px;
+    color:#3b3830; background:#f4f2ec; border:1px solid var(--line); padding:10px; }}
+  details summary {{ cursor:pointer; font-family:var(--mono); font-size:11px;
+    text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }}
+  .links {{ display:flex; gap:14px; font-family:var(--mono); font-size:11px;
+    text-transform:uppercase; letter-spacing:.08em; }}
+  .links a {{ color:var(--accent); text-decoration:none; border-bottom:1px solid transparent; }}
+  .links a:hover {{ border-bottom-color:var(--accent); }}
+  footer {{ max-width:1280px; margin:0 auto; padding:0 24px 40px; font-family:var(--mono);
+    font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }}
+</style></head>
+<body>
+  <div class="top">
+    <h1>Style library</h1>
+    <p class="lede">One brief and one token file per style. Pick at the style gate
+      (stage 05); every deliverable — site, deck, README, video frame — draws its
+      colours, type, radii and spacing from the chosen <code>tokens.css</code>.</p>
+    <p class="hint">{len(names)} styles · active: {active} · contract: STYLE-CONTRACT.md</p>
+  </div>
+  <div class="grid">{''.join(cards)}</div>
+  <footer>platform/bin/style-check · platform/bin/style-select --set &lt;name&gt; · platform/bin/style-gallery</footer>
+</body></html>"""
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=str(STYLES), **kw)
+
+    def do_GET(self):
+        if self.path in ("/", "/index.html", "/gallery"):
+            return self._send(page().encode())
+        if self.path.startswith("/set/"):
+            name = self.path[len("/set/"):].strip("/")
+            reg = json.loads(REG.read_text())
+            if name in reg.get("styles", []):
+                reg["active"] = name
+                REG.write_text(json.dumps(reg, indent=2) + "\n")
+                print(f"active -> {name}", flush=True)
+            self.send_response(303)
+            self.send_header("Location", "/")
+            self.end_headers()
+            return
+        return super().do_GET()
+
+    def _send(self, body: bytes):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8100)
+    ap.add_argument("--bind", default="0.0.0.0")
+    ap.add_argument("--print", action="store_true")
+    args = ap.parse_args()
+
+    if args.print:
+        print(page())
+        return 0
+
+    ThreadingHTTPServer.request_queue_size = 64  # tunnel latency overflows the default 5
+    httpd = ThreadingHTTPServer((args.bind, args.port), Handler)
+    print(f"style gallery on http://{args.bind}:{args.port}  (styles: {STYLES})", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

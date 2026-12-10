@@ -1,0 +1,42 @@
+/* Brutalist — loud slab style tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md. */
+:root {
+  /* --- palette: cream paper, pure black, highlighter yellow --- */
+  --bg:         #f4f1e8;
+  --surface:    #fffdf7;
+  --surface-2:  #e9e4d4;
+  --ink:        #0a0a0a;
+  --ink-soft:   #1c1c1c;
+  --muted:      #55524a;
+  --line:       #0a0a0a;   /* borders are the ink itself, 3px */
+  --accent:     #ffd43b;   /* highlighter yellow */
+  --accent-ink: #d9a800;
+  --on-accent:  #0a0a0a;
+  --ok:         #0b7a3b;
+  --warn:       #e8590c;
+
+  /* --- type: slab display, plain body, typewriter mono --- */
+  --font-display: "Archivo Black", "Arial Black", ui-sans-serif, sans-serif;
+  --font-body:    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "Space Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: heavy borders, hard offset shadow, no radius --- */
+  --radius: 0px;
+  --rule-thick: 3px solid var(--ink);
+  --border: 3px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-hard: 10px 10px 0 var(--ink);
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale --- */
+  --t-display: clamp(44px, 8vw, 108px);
+  --t-h1:      clamp(30px, 4.4vw, 52px);
+  --t-h2:      26px;
+  --t-h3:      19px;
+  --t-body:    17px;
+  --t-small:   14px;
+  --t-mono:    12px;
+}

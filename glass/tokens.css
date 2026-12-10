@@ -1,0 +1,42 @@
+/* Glass — frosted panels on deep tint tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md. */
+:root {
+  /* --- palette: deep slate tint, translucent panels, mint accent --- */
+  --bg:         #0a1118;
+  --surface:    rgba(255, 255, 255, 0.06);
+  --surface-2:  rgba(255, 255, 255, 0.10);
+  --ink:        #f2f7fb;
+  --ink-soft:   #cfdde9;
+  --muted:      #8ba0b2;
+  --line:       rgba(255, 255, 255, 0.14);
+  --accent:     #a8e6d0;   /* mint */
+  --accent-ink: #6cc4a9;
+  --on-accent:  #06120e;
+  --ok:         #8ee6b8;
+  --warn:       #ffd08a;
+
+  /* --- type: geometric display, neutral body, mono annotations --- */
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: large radii, blur as depth --- */
+  --radius: 18px;
+  --radius-lg: 26px;
+  --blur: 18px;
+  --border: 1px solid var(--line);
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale --- */
+  --t-display: clamp(38px, 5.6vw, 78px);
+  --t-h1:      clamp(28px, 3.6vw, 44px);
+  --t-h2:      24px;
+  --t-h3:      18px;
+  --t-body:    16px;
+  --t-small:   14px;
+  --t-mono:    12px;
+}

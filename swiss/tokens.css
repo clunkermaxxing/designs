@@ -1,0 +1,40 @@
+/* Swiss — international typographic style tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md. */
+:root {
+  /* --- palette: bone paper, black ink, one red --- */
+  --bg:         #f5f4f0;
+  --surface:    #ffffff;
+  --surface-2:  #ecebe5;
+  --ink:        #0d0d0d;
+  --ink-soft:   #242424;
+  --muted:      #6b6b6b;
+  --line:       #d6d4cc;
+  --accent:     #e2231a;   /* swiss red — the single accent */
+  --accent-ink: #a3130c;
+  --on-accent:  #ffffff;
+  --ok:         #0b7a3b;
+  --warn:       #b8860b;
+
+  /* --- type: one grotesque family, weight and size do the work --- */
+  --font-display: "Inter Tight", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Inter Tight", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* --- shape: right angles, rules only --- */
+  --radius: 0px;
+  --border: 1px solid var(--line);
+  --shadow: none;
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale: extreme display, quiet everything else --- */
+  --t-display: clamp(52px, 9vw, 124px);
+  --t-h1:      clamp(32px, 4.6vw, 56px);
+  --t-h2:      26px;
+  --t-h3:      19px;
+  --t-body:    17px;
+  --t-small:   14px;
+  --t-mono:    12px;
+}

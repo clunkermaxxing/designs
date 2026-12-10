@@ -1,0 +1,49 @@
+/* <style-name> — tokens.
+   Contract: platform/styles/STYLE-CONTRACT.md. Copy, rename, fill every TODO.
+   Rule: every colour, font, radius, border, shadow and size in a deliverable
+   comes from here. Nothing hardcoded elsewhere. */
+:root {
+  /* --- palette: bg, one surface step, ink, muted, hairline, ONE accent --- */
+  --bg:         #TODO;   /* page background */
+  --surface:    #TODO;   /* panels, cards — one step off --bg */
+  --ink:        #TODO;   /* primary text; must clear 12:1 on --bg */
+  --ink-soft:   #TODO;   /* body copy */
+  --muted:      #TODO;   /* labels, captions; still 4.5:1 on --bg */
+  --line:       #TODO;   /* hairline rules and borders */
+  --accent:     #TODO;   /* the single accent */
+  --accent-ink: #TODO;   /* pressed / darker accent */
+  --on-accent:  #TODO;   /* text placed on an accent fill */
+  --ok:         #TODO;
+  --warn:       #TODO;
+
+  /* --- type: one display, one body, one mono. Three names, no more. --- */
+  --font-display: #TODO;
+  --font-body:    #TODO;
+  --font-mono:    #TODO;
+
+  /* --- shape: how this style makes depth --- */
+  --radius: 0px;
+  --border: 1px solid var(--line);
+  --shadow: none;          /* or a real shadow / glow token */
+
+  /* --- space scale: keep these, they are shared across styles --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale: set display/h1 by clamp() so it holds on a laptop --- */
+  --t-display: clamp(36px, 5vw, 72px);
+  --t-h1:      clamp(28px, 3.5vw, 44px);
+  --t-h2:      24px;
+  --t-h3:      18px;
+  --t-body:    16px;
+  --t-small:   14px;
+  --t-mono:    12px;
+
+  /* --- optional --- */
+  /* --surface-2:  */
+  /* --accent-2:   */
+  /* --radius-lg:  */
+  /* --shadow-hard: */
+  /* --blur:       */
+  /* --texture:    */
+}

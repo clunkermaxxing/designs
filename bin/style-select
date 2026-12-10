@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""style-select — show the style library, and set the default.
+
+    style-select                 # list styles with their summary, mark the active one
+    style-select --set <name>    # make <name> the default in registry.json
+    style-select --json          # print registry.json
+
+Post the `--list` output to Discord at the style gate; a reply naming one of the
+styles (or images to build a new one) is the human decision.
+"""
+import json
+import sys
+from pathlib import Path
+
+STYLES = Path(__file__).resolve().parent.parent  # the designs repo root
+REG = STYLES / "registry.json"
+
+
+def load() -> dict:
+    return json.loads(REG.read_text())
+
+
+def save(reg: dict) -> None:
+    REG.write_text(json.dumps(reg, indent=2) + "\n")
+
+
+def main(argv: list[str]) -> int:
+    reg = load()
+    names = reg.get("styles", [])
+    pkgs = reg.get("packages", {})
+
+    if "--json" in argv:
+        print(json.dumps(reg, indent=2))
+        return 0
+
+    if "--set" in argv:
+        i = argv.index("--set")
+        try:
+            name = argv[i + 1]
+        except IndexError:
+            print("usage: style-select --set <name>", file=sys.stderr)
+            return 2
+        if name not in names:
+            print(f"no style named {name!r}; available: {', '.join(names)}", file=sys.stderr)
+            return 1
+        reg["active"] = name
+        save(reg)
+        print(f"active style set to {name}")
+        return 0
+
+    print(f"Active style: {reg.get('active')}")
+    print("Available styles:")
+    for name in names:
+        meta = pkgs.get(name, {})
+        summary = meta.get("summary", "")
+        print(f"  - {name:<11} {summary}")
+        best = meta.get("best_for")
+        if best:
+            print(f"    {'':<11} best for: {', '.join(best)}")
+    print("Reply with a style name, or attach reference images to create a new one.")
+    print("Browse them: platform/bin/style-gallery   Change the default: style-select --set <name>")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
