@@ -1,0 +1,45 @@
+/* Chirpy — a mono technical notebook on Chirpy's dark palette.
+   Contract: platform/styles/STYLE-CONTRACT.md.
+   Palette values are taken from the dark scheme of cotes2020/jekyll-theme-chirpy
+   (MIT), _sass/themes/_dark.scss. Type is changed to a single mono face across
+   display, body and labels. See STYLE.md for what was changed. */
+:root {
+  /* --- palette: Chirpy dark — near-black canvas, one blue link accent --- */
+  --bg:         #1b1b1e;   /* --main-bg */
+  --surface:    #1e1e1e;   /* --sidebar-bg / --card-bg, one step off the canvas */
+  --surface-2:  #252526;   /* table row / hover fill (--tb-odd-bg) */
+  --ink:        #cccccc;   /* --heading-color */
+  --ink-soft:   #afb0b1;   /* --text-color, body copy */
+  --muted:      #868686;   /* --text-muted-color, labels and captions */
+  --line:       #2c2d2d;   /* --main-border-color, hairline rules */
+  --accent:     #8ab4f8;   /* --link-color — the single accent */
+  --accent-ink: #526c96;   /* --link-underline-color, pressed / underline */
+  --on-accent:  #16181d;   /* text on a solid accent fill */
+  --ok:         #2bcc2b;   /* --clipboard-checked-color */
+  --warn:       #ffa500;   /* --prompt-warning-icon-color */
+
+  /* --- type: one mono face carries everything (the site's departure from Chirpy).
+         Annotation Mono Nerd Font is install-locally; fall back to a mono stack. --- */
+  --font-display: "AnnotationMono Nerd Font", ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+  --font-body:    "AnnotationMono Nerd Font", ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+  --font-mono:    "AnnotationMono Nerd Font", ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+
+  /* --- shape: small radii, hairline borders, depth from the surface step --- */
+  --radius: 6px;           /* Chirpy --radius-sm */
+  --radius-lg: 10px;       /* Chirpy --radius-lg */
+  --border: 1px solid var(--line);
+  --shadow: 0 0 3px 0 #202121;
+
+  /* --- space scale --- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
+
+  /* --- type scale: announcements clamped; mono is wider, so keep steps tight --- */
+  --t-display: clamp(32px, 4vw, 56px);
+  --t-h1:      clamp(24px, 2.6vw, 36px);
+  --t-h2:      22px;
+  --t-h3:      18px;
+  --t-body:    16px;
+  --t-small:   14px;
+  --t-mono:    13px;
+}

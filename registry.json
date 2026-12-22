@@ -11,7 +11,8 @@
     "quiet",
     "neon",
     "glass",
-    "atelier"
+    "atelier",
+    "chirpy"
   ],
   "packages": {
     "observer": {
@@ -113,6 +114,18 @@
       ],
       "avatar": "slate on limewash",
       "source": "Nutlope/hallmark (MIT) — theme 'atelier'"
+    },
+    "chirpy": {
+      "summary": "Mono technical notebook: near-black canvas, one mono face across the page, avatar sidebar, pill tags, one Chirpy blue accent.",
+      "mode": "dark",
+      "best_for": [
+        "developer blogs",
+        "personal sites",
+        "project docs and changelogs",
+        "homelab and write-up logs"
+      ],
+      "avatar": "blue on near-black",
+      "source": "cotes2020/jekyll-theme-chirpy (MIT) — dark scheme"
     }
   }
 }

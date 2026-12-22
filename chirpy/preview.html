@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tcan — systems notes and homelab logs · chirpy style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink-soft);
+    font-family: var(--font-body); font-size: var(--t-body);
+    line-height: 1.75; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+  /* ---- sidebar ---- */
+  .side {
+    background: var(--surface); border-right: var(--border);
+    padding: var(--s6) var(--s5); position: sticky; top: 0;
+    align-self: start; height: 100vh; overflow-y: auto;
+  }
+  .avatar {
+    display: block; width: 96px; height: 96px; border-radius: 50%;
+    margin: 0 auto var(--s4); border: 2px solid var(--muted);
+    object-fit: cover; background: var(--surface-2);
+  }
+  .brand { text-align: center; margin-bottom: var(--s6); }
+  .brand .name { font-size: var(--t-h3); font-weight: 700; color: var(--ink); }
+  .brand .say { font-size: var(--t-small); color: var(--muted); }
+  .nav { display: flex; flex-direction: column; gap: var(--s1); }
+  .nav a {
+    display: flex; align-items: center; gap: var(--s3);
+    padding: var(--s2) var(--s3); border-radius: var(--radius);
+    color: var(--ink-soft); font-size: var(--t-small);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .nav a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+  .nav a[aria-current] { color: var(--accent); background: var(--surface-2); }
+  .nav .ico { width: 16px; text-align: center; color: var(--muted); }
+  .nav a[aria-current] .ico { color: var(--accent); }
+
+  /* ---- topbar ---- */
+  .main { min-width: 0; }
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s5); padding: var(--s3) var(--s6);
+    border-bottom: var(--border); position: sticky; top: 0;
+    background: var(--bg); z-index: 5;
+  }
+  .crumb { font-size: var(--t-small); color: var(--muted); }
+  .search {
+    display: flex; align-items: center; gap: var(--s2);
+    border: var(--border); border-radius: var(--radius);
+    padding: var(--s1) var(--s3); color: var(--muted);
+    font-size: var(--t-small); min-width: 220px; background: var(--surface);
+  }
+  .search input {
+    border: 0; background: transparent; color: var(--ink);
+    font: inherit; outline: none; width: 100%;
+  }
+
+  /* ---- body grid: article + rail ---- */
+  .grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 260px;
+    gap: var(--s7); padding: var(--s6) var(--s6) var(--s8);
+    max-width: 1250px;
+  }
+  article h1 {
+    font-size: var(--t-display); font-weight: 700; color: var(--ink);
+    line-height: 1.15; margin: 0 0 var(--s3); letter-spacing: -0.01em;
+  }
+  .standfirst { font-size: var(--t-h3); color: var(--ink-soft); margin: 0 0 var(--s6); }
+  h2 {
+    font-size: var(--t-h2); font-weight: 700; color: var(--ink);
+    margin: var(--s7) 0 var(--s3);
+  }
+  p { margin: 0 0 var(--s4); }
+  .lang { font-weight: 700; }
+  .lang.cpp { color: var(--accent); }
+  .lang.rust { color: var(--warn); }
+  .lang.go { color: var(--ok); }
+  em.note { color: var(--accent); font-style: italic; }
+
+  /* ---- tags ---- */
+  .tag {
+    display: inline-block; border: 1px solid var(--line); border-radius: 0.7em;
+    padding: 2px var(--s3); margin: 0 var(--s2) var(--s2) 0;
+    font-size: var(--t-small); color: var(--ink-soft); background: var(--surface);
+  }
+  .tag:hover { border-color: var(--muted); text-decoration: none; }
+  .rail h3 { font-size: var(--t-small); color: var(--ink); margin: 0 0 var(--s3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .rail { border-left: var(--border); padding-left: var(--s5); }
+  .rail .post { border-top: var(--border); padding: var(--s3) 0; }
+  .rail .post a { font-size: var(--t-small); }
+  .rail .post time { display: block; color: var(--muted); font-size: var(--t-mono); }
+
+  /* ---- code ---- */
+  pre {
+    background: var(--surface); border: var(--border); border-radius: var(--radius);
+    padding: var(--s4); overflow-x: auto; font-family: var(--font-mono);
+    font-size: var(--t-mono); line-height: 1.7; color: var(--ink);
+  }
+  code { font-family: var(--font-mono); font-size: 0.92em;
+    background: var(--surface); border-radius: var(--radius); padding: 1px var(--s1); }
+  pre code { background: transparent; padding: 0; }
+
+  footer { border-top: var(--border); padding: var(--s5) var(--s6); color: var(--muted); font-size: var(--t-small); }
+
+  @media (max-width: 1000px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; }
+    .grid { grid-template-columns: 1fr; }
+    .rail { border-left: 0; padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <img class="avatar" alt="tcan avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23232328'/%3E%3Ccircle cx='48' cy='40' r='20' fill='none' stroke='%238ab4f8' stroke-width='3'/%3E%3Ccircle cx='41' cy='38' r='4' fill='%238ab4f8'/%3E%3Ccircle cx='55' cy='38' r='4' fill='%238ab4f8'/%3E%3C/svg%3E">
+    <div class="brand">
+      <div class="name">tcan</div>
+      <div class="say">(tee-can)</div>
+    </div>
+    <nav class="nav">
+      <a href="#" aria-current="page"><span class="ico">⌂</span> Home</a>
+      <a href="#"><span class="ico">≡</span> Categories</a>
+      <a href="#"><span class="ico">⌗</span> Tags</a>
+      <a href="#"><span class="ico">▤</span> Archives</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <span class="crumb">Home</span>
+      <label class="search"><span>⌕</span><input type="search" placeholder="Search…" aria-label="Search"></label>
+    </div>
+
+    <div class="grid">
+      <article>
+        <h1>Hi, I'm Tanmay Arya.</h1>
+        <p class="standfirst">I'm currently doing a CS undergrad at IIT Roorkee.</p>
+
+        <h2>About Me</h2>
+        <p>My interests keep changing, but I have a soft spot for Systems Programming and
+           DevOps. I like to learn about how computers work, and I enjoy crafting good
+           software.</p>
+        <p>I primarily like programming in <span class="lang cpp">C++</span>,
+           <span class="lang rust">Rust</span>, <span class="lang go">Golang</span>, and
+           <a href="#">Python</a>.</p>
+        <p>I also build and maintain <a href="#">VortexDB</a> at <a href="#">SDSLabs</a>.</p>
+        <p>I'm an avid homelabber, and I like to own the things I use.</p>
+        <p><em class="note">BTW the background of this page is a smoke simulation I wrote.</em></p>
+
+        <h2>Contact Me</h2>
+        <p>You can find me on <a href="#">GitHub</a> and <a href="#">Codeberg</a>. You can
+           also reach out to me by email at <a href="#">tanmay[at]onetincan[dot]me</a> or
+           <a href="#">tanmayarya2018[at]gmail[dot]com</a> (Primary).</p>
+        <p>If all else fails, then you can contact me on <a href="#">Signal</a>.</p>
+
+        <h2>Open Source Work</h2>
+        <p>I like to contribute to open source projects, mostly through small fixes, but I
+           occasionally <em class="note">try</em> on bigger ones as well.</p>
+
+        <pre><code>fn main() {
+    let db = vortex::open("./vectors");
+    db.insert(vec![0.12, 0.98, 0.44], "doc-1");
+    println!("{} vectors", db.len());
+}</code></pre>
+
+        <h2>Recent Posts</h2>
+        <p><a href="#">Writing a smoke simulation in a weekend</a>: how I built the
+           fluid solver behind this page.</p>
+        <p><a href="#">VortexDB: a vector database from scratch in Rust</a>: HNSW indexes,
+           memory layout, and what I got wrong first.</p>
+      </article>
+
+      <aside class="rail">
+        <h3>Trending Tags</h3>
+        <a class="tag" href="#">bandit</a>
+        <a class="tag" href="#">ctf</a>
+        <a class="tag" href="#">exercises</a>
+        <a class="tag" href="#">git</a>
+        <a class="tag" href="#">linux</a>
+        <a class="tag" href="#">overthewire</a>
+        <a class="tag" href="#">security</a>
+        <a class="tag" href="#">version-control</a>
+      </aside>
+    </div>
+
+    <footer>tcan · systems notes and homelab logs · built with a mono face and one blue</footer>
+  </div>
+</div>
+</body>
+</html>
